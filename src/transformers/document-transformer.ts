@@ -6,6 +6,7 @@ import {
 	PathsObject,
 	RPCDocument,
 } from "../types/index.js";
+import { validateRPCDocument } from "../validation.js";
 import { OperationTransformer } from "./operation-transformer.js";
 
 type TransformerOptions = {
@@ -44,15 +45,15 @@ export class DocumentTransformer {
 	}
 
 	async transform(): Promise<OASDocument> {
-		const { info, paths: oasPaths = {}, operations, yarpc, ...rest } = this.doc;
-
-		if (typeof yarpc !== "string") {
-			throw new Error("Missing required yarpc version");
-		}
-
-		if (yarpc !== "1.0.0") {
-			throw new Error(`Unsupported YARPC version: ${String(yarpc)}`);
-		}
+		validateRPCDocument(this.doc);
+		const {
+			info,
+			paths: oasPaths = {},
+			operations,
+			// eslint-disable-next-line @typescript-eslint/no-unused-vars
+			yarpc: _yarpc,
+			...rest
+		} = this.doc;
 
 		const rpcPaths = await this.rpcToPaths(operations);
 

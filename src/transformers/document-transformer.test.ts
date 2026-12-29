@@ -178,3 +178,23 @@ test("DocumentTransformer#transform", async (t) => {
 		);
 	});
 });
+
+test("validates the whole document before transforming the first operation", async (t) => {
+	const doc = {
+		...rpcDocument,
+		operations: {
+			queries,
+			mutations: { createWidget: { method: "invalid" } },
+		},
+	};
+	const resolve = t.mock.fn(() => ({
+		type: "object" as const,
+		properties: {},
+	}));
+	await assert.rejects(
+		// @ts-expect-error A document read from YAML can contain unknown methods.
+		DocumentTransformer.transform(doc, { logger, refResolver: { resolve } }),
+		/operations\.mutations\.createWidget\.method/,
+	);
+	assert.strictEqual(resolve.mock.callCount(), 0);
+});
