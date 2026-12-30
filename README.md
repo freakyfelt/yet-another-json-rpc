@@ -314,6 +314,34 @@ operations:
         404: { $ref: "#/components/schemas/NotFound" }
 ```
 
+## Validating a YARPC document
+
+To check a JSON or YAML document without writing an OpenAPI file, run:
+
+```sh
+npx @freakyfelt/yarpc-cli --input examples/widgets.rpc.yaml --validate-only
+```
+
+Use `--input -` to read from stdin. A valid document exits silently with status 0.
+Invalid input exits with a nonzero status and identifies the offending field,
+for example `operations.mutations.createWidget.method`.
+
+You can also check a parsed document in your application:
+
+```ts
+import { validateRPCDocument } from "@freakyfelt/yarpc-cli";
+
+validateRPCDocument(document);
+```
+
+`DocumentTransformer.transform` runs the same checks before processing any
+operations. The checks cover the YARPC version, required document fields,
+operation groups, method and path overrides, inputs, outputs and error responses.
+Use `components: {}` if there are no reusable components. Validation checks the
+shape of references without dereferencing them, so custom resolvers still run
+during transformation. Use a dedicated validator for the full OpenAPI or JSON Schema
+vocabulary.
+
 ## Generating the resulting OpenAPI specification
 
 The CLI includes a `yarpc-cli` that can be used to generate the resulting OpenAPI 3.1 specification. This works by transforming your queries and mutations and then merging them with any paths that may have been specified in the input YARPC specification.
@@ -362,7 +390,7 @@ operations:
       output:
         schema: { $ref: "#/components/schemas/ListWidgetsOutput" }
 
-      errors: []
+      errors: {}
 ```
 
 <details>
